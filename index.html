@@ -107,6 +107,12 @@
   .statgroup::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--bx); }
   .sg-head { font-size:11.5px; text-transform:uppercase; letter-spacing:1.4px; font-weight:700; margin-bottom:6px; }
   .sg-items { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  /* DeFi Development carries a fourth stat — CHAD's run of daily dividends. Four in
+     the one row keeps every card the same height; the value steps down to fit the
+     narrower column, and phones fold it to a 2x2. */
+  .sg-items.four { grid-template-columns:repeat(4,1fr); gap:9px; }
+  .sg-items.four .sg-item .val { font-size:19px; }
+  .sg-items.four .sg-item .lbl { letter-spacing:.5px; }
   .sg-items.one { grid-template-columns:1fr; }
   .sg-item .lbl { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); white-space:nowrap; }
   .sg-item .val { font-size:20px; font-weight:700; font-style:italic; margin-top:2px;
@@ -446,6 +452,8 @@
     .statbar { gap: 8px; }
     .statgroup { padding: 9px 12px 11px; }
     .sg-items { gap: 8px; }
+    .sg-items.four { grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
+    .sg-items.four .sg-item .val { font-size: 17px; }
     .sg-item .val { font-size: 17px; }
     .sg-item .lbl, .sg-item .sub { font-size: 10.5px; letter-spacing: .6px; }
     /* .sg-items stays repeat(3, 1fr) here, so the sub-line has a third of the width
@@ -525,13 +533,16 @@
       </div>
       <div class="statgroup" style="--bx:var(--dfdv)">
         <div class="sg-head" style="color:var(--dfdv)">DeFi Development</div>
-        <div class="sg-items">
+        <div class="sg-items" id="sg-items-DFDV">
           <div class="sg-item"><div class="lbl">DFDV</div><div class="val" id="hdr-px-DFDV">—</div>
             <div class="sub" id="hdr-px-DFDV-sub">common</div></div>
           <div class="sg-item"><div class="lbl">EV mNAV<span class="defhint" data-def="EV mNAV" data-co="DFDV" aria-label="About this metric">&#9432;</span></div>
             <div class="val" id="hdr-mnav-DFDV">—</div><div class="sub">EV ÷ crypto</div></div>
           <div class="sg-item"><div class="lbl">CHAD</div><div class="val" id="hdr-pref-DFDV">—</div>
             <div class="sub" id="hdr-pref-DFDV-sub">preferred</div></div>
+          <div class="sg-item" id="hdr-divdays-item" hidden><div class="lbl">Paid</div>
+            <div class="val" id="hdr-divdays">—</div>
+            <div class="sub" id="hdr-divdays-sub">days</div></div>
         </div>
       </div>
     </div>
@@ -1470,6 +1481,20 @@ function renderPriceHeader(){
     set("hdr-mnav-"+co, fmt(evMnav(o),2)+"x");
     set("hdr-pref-"+co, usd(o.prefPrice,2));
   });
+  // CHAD's run of daily dividends, in the header beside its price. Appears only
+  // once there is a count, so an older data.json renders exactly as before.
+  const dd = (D.DFDV || {}).prefDivDays,
+        ddItem = document.getElementById("hdr-divdays-item"),
+        ddGrid = document.getElementById("sg-items-DFDV");
+  if(ddItem && ddGrid){
+    const on = !!(dd && dd.count > 0);
+    ddItem.hidden = !on;
+    ddGrid.classList.toggle("four", on);
+    if(on){
+      set("hdr-divdays", fmt(dd.count,0));
+      set("hdr-divdays-sub", "days paid");
+    }
+  }
   const chg = v => (v==null||isNaN(v)) ? "" : `<span class="${v>=0?'pos':'neg'}">${sig(v)}${fmt(v,2)}%</span>`;
   // Relative volume is the last SETTLED session's (refresh_data.py leaves the running
   // one out), so from the open until the evening refresh it describes the previous
