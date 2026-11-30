@@ -52,6 +52,7 @@ Dependencies: requests  (pip3 install requests)
 import bisect
 import json
 import math
+import os
 import re
 import sys
 import ssl
@@ -252,7 +253,7 @@ def _cboe_last(sym):
     try:
         req = urllib.request.Request(
             f"https://cdn.cboe.com/api/global/delayed_quotes/quotes/{sym}.json",
-            headers={"User-Agent": "treasurytracker pete@defidevcorp.com"})
+            headers=UA)   # Cboe wants a browser-like UA; it 403s a bare project name
         d = json.loads(urllib.request.urlopen(req, timeout=20, context=_SSL_CTX).read())["data"]
         px = d.get("current_price") or d.get("close")
         return round(float(px), 2) if px else None
@@ -278,6 +279,7 @@ SATS = {"ticker": "SATS", "shares": 7_000_000, "stated": 100.0, "rate": 15.0,
         "netProceedsM": 608.15, "closed": "2026-10-20"}
 # SATS's row in Strive's weekly table, written like SATA's ("SATA Stock (6) 14,030,176 ...")
 _SATS_ROW = r"SATS Stock(?:\s*\(\d+\))?"
+_SATS_STEPS = {}          # [(as-of date, notional $mm)] rebuilt from the filings
 
 
 def _asst_pref2(co, row, today):
@@ -288,8 +290,13 @@ def _asst_pref2(co, row, today):
     "SATS" is still EchoStar). Its daily closes give the chart, the volume behind days
     to cover, and the previous close the tile's day change needs. Without them the
     chart grows by one snapshot point a session."""
+    # Shares outstanding, best source first: the feed if it ever carries SATS, then
+    # the count Strive files weekly, and only then the offering size. The $1B SATS
+    # ATM opened 2026-10-26 and started printing in the week to 2026-11-27, so the
+    # offering's 7,000,000 goes stale a little more every week it runs.
+    filed = (_SATS_STEPS.get("steps") or [[None, None]])[-1][1]
     nM = round(row.get("notionalMillions") or (row.get("notionalUSD") or 0) / 1e6
-               or SATS["shares"] * SATS["stated"] / 1e6)
+               or filed or SATS["shares"] * SATS["stated"] / 1e6)
     px = row.get("price")
     p2 = {"ticker": "SATS", "price": px, "rate": row.get("dividendRate") or SATS["rate"],
           "stated": SATS["stated"], "notional": nM}
@@ -326,16 +333,6 @@ def _asst_pref2(co, row, today):
         co["pref2History"] = h2
     co["pref2"] = p2
 
-
-def _check_sats_count(text):
-    """Flag the SATS constant once Strive's weekly table counts SATS shares sold.
-
-    Its ATM opened 2026-10-26 and no filing has a SATS row yet, so there is no
-    count to read the notional from; this names the filing that first has one."""
-    m = re.search(_SATS_ROW + r" ([\d,]+) ([\d,]+)", text or "")
-    if m and int(m.group(2).replace(",", "")) != SATS["shares"]:
-        log(f"[stale] Strive's weekly table counts {m.group(2)} SATS shares but SATS['shares'] "
-            f"is {SATS['shares']:,} — update it in refresh_data.py, or read the row")
 
 def _iso_lbl(iso, fmt):
     y, m, d = iso.split("-")
@@ -570,13 +567,18 @@ def fetch_strategytracker(data):
         ps = list(pm.get("preferredStocks") or [])
         sats = next((p for p in ps if p.get("ticker") == "SATS"), None)
         if tk == "ASST" and not sats and str(tracker_date) >= SATS["closed"]:
+            # The filed weekly count beats the offering size: the $1B SATS ATM has
+            # been printing since the week to 2026-11-27, so 7,000,000 is only ever
+            # a floor now. fetch_sata_notional runs first and leaves the steps here.
+            filed = (_SATS_STEPS.get("steps") or [[None, None]])[-1][1]
+            nM = filed or SATS["shares"] * SATS["stated"] / 1e6
             sats = {"ticker": "SATS", "dividendRate": SATS["rate"],
-                    "notionalMillions": SATS["shares"] * SATS["stated"] / 1e6,
+                    "notionalMillions": nM,
                     "price": _cboe_last("SATS"), "priceChangePercent": 0}
             ps.append(sats)
-            log(f"[SATS] not in the feed yet — carrying {SATS['shares']:,} sh "
-                f"x ${SATS['stated']:,.0f} = ${SATS['shares']*SATS['stated']/1e6:,.0f}M at "
-                f"{SATS['rate']}%" + (f", last ${sats['price']:,.2f}" if sats["price"] else ", no quote"))
+            log(f"[SATS] not in the feed yet — carrying ${nM:,.1f}M at {SATS['rate']}% "
+                + ("from the filings" if filed else "from the offering size")
+                + (f", last ${sats['price']:,.2f}" if sats["price"] else ", no quote"))
         # whether injected or the feed's own, so the tile and chart keep updating
         # once the feed lists SATS
         if tk == "ASST" and sats:
@@ -921,8 +923,19 @@ def _yahoo_chart(symbol, tries=6):
 # --------------------------------------------------------------------------- #
 # WORKING: holdings & weekly purchases  (SEC EDGAR 8-Ks)
 # --------------------------------------------------------------------------- #
-# SEC asks for a descriptive User-Agent with contact info (fair-access policy).
-EDGAR_UA = {"User-Agent": "crypto-treasury-dashboard pete@defidevcorp.com"}
+# SEC asks for a descriptive User-Agent with contact info (fair-access policy), and
+# enforces it: without a contact the Archives return "Your Request Originates from an
+# Undeclared Automated Tool" instead of the filing. The address is supplied at run
+# time rather than written here, so the file carries no one's email.
+#
+#   locally   export EDGAR_CONTACT="you@example.com"   (add it to ~/.zshrc)
+#   Actions   a repository variable of the same name, passed in refresh.yml
+#
+# Unset, it falls back to the project URL, which SEC accepts as the contact (checked
+# 2026-11-30: the Archives serve the filing). A bare name without either does not —
+# that is what returns the undeclared-tool page — so the fallback is not decorative.
+EDGAR_CONTACT = os.environ.get("EDGAR_CONTACT", "").strip() or "https://treasurytracker.net"
+EDGAR_UA = {"User-Agent": f"crypto-treasury-dashboard {EDGAR_CONTACT}"}
 CIK = {"MSTR": "0001050446", "ASST": "0001920406"}
 
 
@@ -1543,6 +1556,24 @@ _SATA = {}
 _SATA_ROW = r"SATA Stock(?:\s*\(\d+\))?"
 
 
+def _asst_sats_counts(text):
+    """[(as-of date, SATS shares outstanding)] from one Strive 8-K weekly table.
+
+    Same shape as SATA's row. Only the table carries it — the pre-May-2026 prose
+    snapshots predate SATS entirely — so there is no snapshot fallback here.
+    """
+    out = []
+    per = re.search(r"As of ([A-Z][a-z]+ \d{1,2}, \d{4}) As of ([A-Z][a-z]+ \d{1,2}, \d{4})", text)
+    m = re.search(_SATS_ROW + r" ([\d,]+) ([\d,]+)", text)
+    if per and m:
+        for d, v in zip(per.groups(), m.groups()):
+            try:
+                out.append((_pdate(d).isoformat(), int(v.replace(",", ""))))
+            except Exception:
+                pass
+    return out
+
+
 def _asst_sata_counts(text):
     """[(as-of date, SATA shares outstanding)] from one Strive 8-K.
 
@@ -1648,12 +1679,14 @@ def fetch_sata_notional(data):
     if not co:
         return
     steps = {d: n for d, n in (co.get("sataNotionalSteps") or [])}
+    ssteps = {d: n for d, n in (co.get("satsNotionalSteps") or [])}
     known = set(steps)
     try:
         sub = _edgar_json(f"https://data.sec.gov/submissions/CIK{CIK['ASST']}.json")
     except Exception as e:
         log(f"[skip] SATA notional: {e} — keeping filed steps")
         _SATA["steps"] = co.get("sataNotionalSteps") or []
+        _SATS_STEPS["steps"] = co.get("satsNotionalSteps") or []
         return
     r = sub["filings"]["recent"]
     docpat = re.compile(r"^(?:asst-\d{8}\.htm|.*8k.*\.htm)$", re.I)
@@ -1667,10 +1700,10 @@ def fetch_sata_notional(data):
         try:
             txt = _edgar_text(url)
             got = _asst_sata_counts(txt)
+            for d, sh in _asst_sats_counts(txt):
+                ssteps[d] = round(sh / 1e4, 4)        # shares x $100 stated, in $mm
         except Exception:
             txt, got = "", []
-        if not scanned:                      # the newest filing
-            _check_sats_count(txt)
         scanned += 1
         if got and all(d in known for d, _ in got):
             break                            # newest-first: everything older is held
@@ -1686,6 +1719,12 @@ def fetch_sata_notional(data):
         d, n = co["sataNotionalSteps"][-1]
         log(f"[SATA] notional from filings: ${n:,.1f}M ({n * 1e4:,.0f} sh as of {d}) "
             f"from {len(steps)} filed steps, {scanned} filings scanned")
+    if ssteps:
+        co["satsNotionalSteps"] = [[d, n] for d, n in sorted(ssteps.items())]
+        _SATS_STEPS["steps"] = co["satsNotionalSteps"]
+        d, n = co["satsNotionalSteps"][-1]
+        log(f"[SATS] notional from filings: ${n:,.1f}M ({n * 1e4:,.0f} sh as of {d}) "
+            f"from {len(ssteps)} filed steps")
 
 
 # STRC's filed weekly steps since STRC_BACKFILL, for _strc_steps

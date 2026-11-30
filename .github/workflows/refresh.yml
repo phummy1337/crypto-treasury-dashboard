@@ -69,8 +69,13 @@ jobs:
       - name: Skip if no new filing
         id: gate
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.force != 'true'
+        env:
+          EDGAR_CONTACT: ${{ vars.EDGAR_CONTACT }}
         run: |
-          UA="crypto-treasury-dashboard pete@defidevcorp.com"
+          # SEC's fair-access policy wants a contact in the User-Agent, and the
+          # Archives refuse requests without one. It comes from the repository
+          # variable so no address is written into the repo.
+          UA="crypto-treasury-dashboard ${EDGAR_CONTACT:-https://treasurytracker.net}"
           skip=true
           for pair in "MSTR:0001050446" "ASST:0001920406" "DFDV:0001805526"; do
             tk="${pair%%:*}"; cik="${pair##*:}"
@@ -100,6 +105,8 @@ jobs:
 
       - name: Run refresh
         if: steps.gate.outputs.skip != 'true'
+        env:
+          EDGAR_CONTACT: ${{ vars.EDGAR_CONTACT }}
         run: python refresh_data.py
 
       - name: Commit updated data (if changed)
