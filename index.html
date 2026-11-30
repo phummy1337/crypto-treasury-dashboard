@@ -1284,6 +1284,23 @@ function renderCoverage(){
   h += row({label:"Breakeven Crypto Rate", cell:o => brkE(o)==null ? null : fmt(brkE(o),2)+"%/yr", cmp:brkE, dir:"min"});
   h += subHead("Asset coverage <small style='color:var(--faint)'>higher = safer</small>");
   h += row({label:"(Crypto NAV − Debt) / Preferred", cell:o => navPref(o)==null ? null : fmt(navPref(o),2)+"x", cmp:navPref});
+  // A paid-dividend run is a track record, not a ratio, so it sits on its own and
+  // only for a series that pays daily — CHAD does; the others declare monthly.
+  const divDays = o => (o.prefDivDays || {}).count || null;
+  if(COS.some(c => divDays(DATA.companies[c]))){
+    h += subHead("Track record");
+    h += row({label:"Daily Dividends Paid", sub:"consecutive business days",
+      cell:o => { const d = o.prefDivDays; if(!d || !d.count) return null;
+        const since = new Date(d.since+"T12:00:00Z").toLocaleDateString("en-US",
+          {month:"short", day:"numeric", year:"numeric"});
+        return `<span class="evhint" data-title="Daily dividend run" data-rows="${[
+          ["Series", o.prefTicker], ["First payment", since],
+          ["Counted on", "Federal Reserve business days"],
+          ["Why not NYSE", "no payment on Columbus Day or Veterans Day, when equities trade"],
+          ["Cumulative", "unpaid days accrue; payment needs a board declaration"],
+        ].map(r=>r.join("~")).join("|")}">${fmt(d.count,0)}</span>`; },
+      cmp:divDays});
+  }
   document.getElementById("grid-coverage").innerHTML = h;
 }
 

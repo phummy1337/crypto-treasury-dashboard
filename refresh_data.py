@@ -3031,7 +3031,44 @@ DFDV_API = "https://defidevcorp.com/api/dashboard/"
 # (206,250 sh, press release 2026-09-21); /chad/notional carries the latest.
 CHAD = {"stated": 10.0,
         "rates": [("2026-09-08", 13.0), ("2026-11-01", 14.0)],
-        "notional": [("2026-09-08", 13.75), ("2026-09-20", 15.8125)]}
+        "notional": [("2026-09-08", 13.75), ("2026-09-20", 15.8125)],
+        "firstDividend": "2026-10-01"}
+
+
+def _fed_holidays(y):
+    """Federal Reserve holidays — the calendar CHAD's "business day" follows.
+
+    Not the NYSE one: equities trade on Columbus Day and Veterans Day and the Fed
+    does not, and CHAD paid no dividend on either. The Oct 15 2026 8-K settles it
+    by counting 19 business days in November, which is 21 weekdays less Veterans
+    Day and Thanksgiving. Fed rule for the fixed dates: a Sunday holiday is
+    observed the Monday after, a Saturday one is not observed at all.
+    """
+    nth = lambda m, dow, n: (lambda d: d + datetime.timedelta(weeks=n - 1))(
+        datetime.date(y, m, 1) + datetime.timedelta(
+            days=(dow - datetime.date(y, m, 1).weekday()) % 7))
+    may = datetime.date(y, 5, 28)
+    while (may + datetime.timedelta(days=7)).month == 5:
+        may += datetime.timedelta(days=7)
+    fixed = [datetime.date(y, 1, 1), datetime.date(y, 6, 19), datetime.date(y, 7, 4),
+             datetime.date(y, 11, 11), datetime.date(y, 12, 25)]
+    out = {d + datetime.timedelta(days=1) if d.weekday() == 6 else d
+           for d in fixed if d.weekday() != 5}
+    return out | {nth(1, 0, 3), nth(2, 0, 3), may - datetime.timedelta(days=may.weekday()),
+                  nth(9, 0, 1), nth(10, 0, 2), nth(11, 3, 4)}
+
+
+def _chad_dividend_days(through):
+    """Business days CHAD has paid a daily dividend on, first payment to `through`."""
+    d = datetime.date.fromisoformat(CHAD["firstDividend"])
+    n, hol, yr = 0, _fed_holidays(d.year), d.year
+    while d <= through:
+        if d.year != yr:
+            hol, yr = _fed_holidays(d.year), d.year
+        if d.weekday() < 5 and d not in hol:
+            n += 1
+        d += datetime.timedelta(days=1)
+    return n
 
 # Not in the API either: the Q2 2026 shareholder letter puts operating costs at about
 # $17M a year, before roughly $10M of interest. The calculator's default for DFDV.
@@ -3165,6 +3202,11 @@ def _dfdv_chad(co):
         co["prefRateNext"] = {"rate": nxt[1], "from": nxt[0]}
     else:
         co.pop("prefRateNext", None)
+    # CHAD pays every business day, so the run length is a track record that grows
+    # on its own — derive it rather than stamping a number that is wrong tomorrow.
+    paid = _chad_dividend_days(datetime.date.fromisoformat(today))
+    co["prefDivDays"] = {"count": paid, "since": CHAD["firstDividend"]}
+    log(f"[CHAD] {paid} consecutive business days paid since {CHAD['firstDividend']}")
     interest = sum(t["principal"] * t["coupon"] / 100 for t in co.get("debtSchedule") or [])
     co["annualObligations"] = round(notional * rate / 100 + interest, 2)
     q = _dfdv("chad/quote", timeout=20)

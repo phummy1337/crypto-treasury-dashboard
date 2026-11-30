@@ -68,7 +68,9 @@ as an instrument, but its claim still counts.
   masthead, the meta and social-card text, the grid headings, the sources, the ATM note,
   the Preferred Price definition and the calculator's notes.
 - **Still counted:** ASST's preferred notional, annual obligations and mNAV history include
-  its $700M at 15%. The Preferred by Series hover names it, since it reconciles that total.
+  it at 15%, on the share count Strive files weekly — $717.4M as of 2026-11-27, and rising
+  while its $1B ATM runs. The Preferred by Series hover names it, since it reconciles that
+  total.
 - **Still collected:** `refresh_data.py` keeps writing ASST's `pref2` (SATS's quote and
   terms) and `pref2History`, `pref2ShortInterest` from its first FINRA settlement, and
   SATS's filings in `actions`. The quotes worker still carries SATS.
