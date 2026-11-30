@@ -3535,6 +3535,15 @@ def fetch_dfdv_filings(data):
             acts[d] = {"d": d, "co": "DFDV", "items": items, "filed": filed, "url": url}
         time.sleep(0.12)
     _DFDV_FILED.update({"sol": sol, "rates": rates})
+    # CHAD pays every business day, so the running total belongs in the log next to
+    # the week it has reached. Only the newest entry carries it — older weeks keep
+    # the count they were written with — and it is derived, so it climbs on its own.
+    if acts:
+        newest = acts[max(acts)]
+        paid = _chad_dividend_days(datetime.date.today())
+        since = _iso_lbl(CHAD["firstDividend"], "%b %-d, %Y")
+        line = f"CHAD: {paid:,} consecutive business days of dividends paid since {since}"
+        newest["items"] = [i for i in newest["items"] if not i.startswith("CHAD: ")] + [line]
     if acts:
         _merge_actions(data, list(acts.values()))
     log(f"[DFDV 8-K] {len(acts)} entries; SOL weeks {min(sol, default='-')} → {max(sol, default='-')}; "
