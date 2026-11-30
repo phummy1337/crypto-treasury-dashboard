@@ -3157,7 +3157,10 @@ def _dfdv_chad(co):
     # starts. prefRateNext names a declared rate that hasn't started yet, so the
     # calculator can say when it does. CHAD was raised 13.00% -> 14.00% for periods
     # from 2026-11-01 (8-K filed 2026-10-15).
-    nxt = next(((d, r) for d, r in rates if d > today), None)
+    # Only when it actually differs: DFDV declares a row each month whether or not
+    # the rate moves, and "declared 14.00% from Dec 1" beside a 14.00% field reads
+    # as a change that is not coming.
+    nxt = next(((d, r) for d, r in rates if d > today and r != rate), None)
     if nxt:
         co["prefRateNext"] = {"rate": nxt[1], "from": nxt[0]}
     else:
