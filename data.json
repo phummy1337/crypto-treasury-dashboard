@@ -1,7 +1,7 @@
 {
   "asOf": "2026-12-05",
   "priceAsOf": "2026-12-05",
-  "btcPriceUsd": 43921,
+  "btcPriceUsd": 43995,
   "btcSupply": 21000000,
   "btcCirculating": 20119925,
   "companies": {
@@ -4458,7 +4458,7 @@
       "borrowFee": {
         "pct": 0.41,
         "avail": 9700000,
-        "asOf": "2026-12-04 21:27:54"
+        "asOf": "2026-12-04 21:59:17"
       },
       "borrowFeeHist": {
         "iso": [
@@ -4649,7 +4649,7 @@
       "prefBorrowFee": {
         "pct": 1.22,
         "avail": 500000,
-        "asOf": "2026-12-04 21:27:54"
+        "asOf": "2026-12-04 21:59:17"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -4839,12 +4839,12 @@
       },
       "assumedDilutedShares": 459.45,
       "_dilOverlayM": 29.5409,
-      "netSatsPerShare": 120281,
+      "netSatsPerShare": 121815,
       "netMnavPub": 1.0322,
-      "amplificationPub": 1.6337,
-      "breakevenArrPub": 3.7018,
+      "amplificationPub": 1.6131,
+      "breakevenArrPub": 3.6273,
       "hurdleArrPub": 10.4129,
-      "floorArrPub": -10.9802,
+      "floorArrPub": -11.3619,
       "creditDurationPub": 5.2624,
       "netDilutedShares": 433.83,
       "atm": {
@@ -5205,7 +5205,7 @@
         "latestOnEdgar": "2026-11-30",
         "ingested": "2026-11-30"
       },
-      "netLeveragePub": 5.8777,
+      "netLeveragePub": 5.7594,
       "costBasisFiledM": 64300,
       "rvol": {
         "mult": 1.67,
@@ -8230,7 +8230,7 @@
       "borrowFee": {
         "pct": 1.13,
         "avail": 3300000,
-        "asOf": "2026-12-04 21:27:54"
+        "asOf": "2026-12-04 21:59:17"
       },
       "borrowFeeHist": {
         "iso": [
@@ -8421,7 +8421,7 @@
       "prefBorrowFee": {
         "pct": 23.46,
         "avail": 500000,
-        "asOf": "2026-12-04 21:27:54"
+        "asOf": "2026-12-04 21:59:17"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -8611,7 +8611,7 @@
       },
       "_dilOverlayM": 2.7133,
       "assumedDilutedShares": 130.41,
-      "netSatsPerShare": 5246,
+      "netSatsPerShare": 5293,
       "netDilutedShares": 130.41,
       "atm": {
         "ticker": "SATA",
@@ -9358,13 +9358,13 @@
           "coupon": 5.0,
           "maturity": null,
           "put": null,
-          "principal": 26.985,
+          "principal": 27.345,
           "convPrice": null,
           "convRate": null,
           "solAmount": 487000.0
         }
       ],
-      "seniorDebt": 189.04,
+      "seniorDebt": 189.4,
       "capStructAsOf": "2026-12-05 (DFDV dashboard)",
       "prefNotional": 16.01,
       "prefBreakdown": [
@@ -9375,7 +9375,7 @@
           14.0
         ]
       ],
-      "annualObligations": 11.62,
+      "annualObligations": 11.64,
       "prefPrice": 9.66,
       "prefChangePct": -2.62,
       "prefHistory": {
@@ -11190,7 +11190,7 @@
       "borrowFee": {
         "pct": 3.9,
         "avail": 1700000,
-        "asOf": "2026-12-04 21:27:54"
+        "asOf": "2026-12-04 21:59:17"
       },
       "borrowFeeHist": {
         "iso": [
@@ -11269,7 +11269,7 @@
       "prefBorrowFee": {
         "pct": 75.98,
         "avail": 2000,
-        "asOf": "2026-12-04 21:27:54"
+        "asOf": "2026-12-04 21:59:17"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -15428,6 +15428,6 @@
       }
     ]
   },
-  "solPriceUsd": 55.41,
-  "solCirculating": 593002500
+  "solPriceUsd": 56.15,
+  "solCirculating": 593002504
 }
