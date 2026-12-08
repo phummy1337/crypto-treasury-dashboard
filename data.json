@@ -1,7 +1,7 @@
 {
   "asOf": "2026-12-08",
   "priceAsOf": "2026-12-08",
-  "btcPriceUsd": 47142,
+  "btcPriceUsd": 46584,
   "btcSupply": 21000000,
   "btcCirculating": 20122568,
   "companies": {
@@ -963,7 +963,7 @@
           1.5,
           1.65
         ],
-        "dtcLive": 0.71
+        "dtcLive": 0.69
       },
       "daysToCover": 1.69,
       "prefHistory": {
@@ -4873,12 +4873,12 @@
       },
       "assumedDilutedShares": 463.81,
       "_dilOverlayM": 29.5364,
-      "netSatsPerShare": 126033,
+      "netSatsPerShare": 125412,
       "netMnavPub": 1.0757,
-      "amplificationPub": 1.5445,
-      "breakevenArrPub": 3.342,
+      "amplificationPub": 1.5522,
+      "breakevenArrPub": 3.3723,
       "hurdleArrPub": 10.3722,
-      "floorArrPub": -12.5379,
+      "floorArrPub": -12.3742,
       "creditDurationPub": 5.3431,
       "netDilutedShares": 438.2,
       "atm": {
@@ -5239,7 +5239,7 @@
         "latestOnEdgar": "2026-12-07",
         "ingested": "2026-12-07"
       },
-      "netLeveragePub": 5.4935,
+      "netLeveragePub": 5.5432,
       "costBasisFiledM": 64320,
       "rvol": {
         "mult": 1.17,
@@ -8671,7 +8671,7 @@
       },
       "_dilOverlayM": 2.7133,
       "assumedDilutedShares": 130.56,
-      "netSatsPerShare": 6981,
+      "netSatsPerShare": 6665,
       "netDilutedShares": 130.56,
       "atm": {
         "ticker": "SATA",
@@ -9430,13 +9430,13 @@
           "coupon": 5.0,
           "maturity": null,
           "put": null,
-          "principal": 28.918,
+          "principal": 28.821,
           "convPrice": null,
           "convRate": null,
           "solAmount": 487000.0
         }
       ],
-      "seniorDebt": 190.97,
+      "seniorDebt": 190.87,
       "capStructAsOf": "2026-12-08 (DFDV dashboard)",
       "prefNotional": 16.01,
       "prefBreakdown": [
@@ -9447,7 +9447,7 @@
           14.0
         ]
       ],
-      "annualObligations": 11.72,
+      "annualObligations": 11.71,
       "prefPrice": 9.78,
       "prefChangePct": 1.24,
       "prefHistory": {
@@ -15556,7 +15556,7 @@
     "options": [
       {
         "name": "Morpho apyUSD/apxUSD Supply",
-        "apy": 20.89
+        "apy": 20.96
       },
       {
         "name": "apxUSD vault on Morpho by Hyperithm",
@@ -15568,10 +15568,10 @@
       },
       {
         "name": "Morpho PT-apyUSD-11FEB2027/apxUSD Supply",
-        "apy": 6.94
+        "apy": 6.95
       }
     ]
   },
-  "solPriceUsd": 59.38,
-  "solCirculating": 593811434
+  "solPriceUsd": 59.18,
+  "solCirculating": 593811421
 }
