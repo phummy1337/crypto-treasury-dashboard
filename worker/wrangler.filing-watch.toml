@@ -2,15 +2,23 @@ name = "treasurytracker-filing-watch"
 main = "filing-watch-worker.js"
 compatibility_date = "2026-09-21"
 
-# Cloudflare cron triggers (UTC). Both issuers file Monday morning ET, so Monday
-# is watched tightly and the rest of the week loosely. Each tick is two cheap
-# EDGAR reads plus one data.json read, and only dispatches when EDGAR is ahead —
-# so the tight Monday cadence costs essentially nothing.
+# Cloudflare cron triggers (UTC).
+#
+# No day-of-week field. The schedule used to watch Monday tightly with "* * 1" and
+# the rest of the week loosely with "* * 2-5", and on Monday 2026-12-07 only the
+# "2-5" entry fired — tailed across two tick boundaries to be sure. Whatever
+# Cloudflare means by those numbers here, "1" is not Monday, and the filing-day
+# cadence was silently running on the wrong day while the three issuers filed
+# unnoticed. Watching every day removes the ambiguity entirely.
+#
+# It costs almost nothing: each tick is two cheap EDGAR reads plus one data.json
+# read, and it only dispatches when EDGAR is ahead of what the site has ingested.
+# Every day also covers the weeks when a federal holiday pushes the filings from
+# Monday to Tuesday, which Columbus Day already did once.
 [triggers]
 crons = [
-  "*/10 11-20 * * 1",   # Mon 07:10–16:50 ET, every 10 min — the filing window
-  "*/30 11-21 * * 2-5", # Tue–Fri, every 30 min
-  "25 */6 * * *",       # safety net, four times a day, any day
+  "*/10 11-21 * * *",   # 06:10–16:50 ET every day, every 10 min — the filing window
+  "25 */6 * * *",       # safety net, four times a day
 ]
 
 # Secret (set once, never committed):

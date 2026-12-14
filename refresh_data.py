@@ -248,17 +248,27 @@ _FILINGS = {}
 # the filing watermark's "ingested"
 _READ_8K = {}
 
-def _cboe_last(sym):
-    """Delayed last trade from Cboe, for a listing no other source here carries yet."""
+QUOTE_RELAY = "https://treasurytracker-quotes.pete1337.workers.dev/"
+
+
+def _last_trade(sym):
+    """Last trade for a listing no other source here carries yet.
+
+    Goes through our own quote relay rather than straight to a vendor, because
+    every direct route from here is blocked: Cboe began refusing everything around
+    2026-10-28 (403 from this script, from the relay and from GitHub's runners
+    alike, which left SATS with no price for six weeks), and Yahoo rate-limits
+    this laptop's address with a 429 while answering Cloudflare's edge happily.
+    The relay already sits on that edge for the page's live quotes, so this reuses
+    it and both paths end up quoting the same number from the same place.
+    """
     try:
-        req = urllib.request.Request(
-            f"https://cdn.cboe.com/api/global/delayed_quotes/quotes/{sym}.json",
-            headers=UA)   # Cboe wants a browser-like UA; it 403s a bare project name
-        d = json.loads(urllib.request.urlopen(req, timeout=20, context=_SSL_CTX).read())["data"]
-        px = d.get("current_price") or d.get("close")
+        req = urllib.request.Request(QUOTE_RELAY, headers=UA)
+        q = json.loads(urllib.request.urlopen(req, timeout=20, context=_SSL_CTX).read())
+        px = ((q.get("quotes") or {}).get(sym) or {}).get("last")
         return round(float(px), 2) if px else None
     except Exception as e:
-        log(f"[skip] Cboe {sym}: {e}")
+        log(f"[skip] {sym} quote: {e}")
         return None
 
 
@@ -574,7 +584,7 @@ def fetch_strategytracker(data):
             nM = filed or SATS["shares"] * SATS["stated"] / 1e6
             sats = {"ticker": "SATS", "dividendRate": SATS["rate"],
                     "notionalMillions": nM,
-                    "price": _cboe_last("SATS"), "priceChangePercent": 0}
+                    "price": _last_trade("SATS"), "priceChangePercent": 0}
             ps.append(sats)
             log(f"[SATS] not in the feed yet — carrying ${nM:,.1f}M at {SATS['rate']}% "
                 + ("from the filings" if filed else "from the offering size")

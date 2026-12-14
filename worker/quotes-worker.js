@@ -11,10 +11,16 @@
  *      has no browser-reachable quote source at all. Neither feed carries DFDV
  *      or CHAD, and DFDV's own dashboard API sends no CORS header either.
  *
- * Cboe publishes exactly what is needed for every ticker here — an explicit
- * `close` field carrying the official 4:00pm print, separate from the
- * after-hours last trade — but sends no Access-Control-Allow-Origin and 403s
- * preflight, so a page cannot read it. This relays it.
+ * This used to relay Cboe, which published an explicit `close` alongside the
+ * delayed last trade. Cboe began refusing it around 2026-10-28 — 403 from this
+ * Worker, from a laptop and from GitHub's runners alike — so every symbol came
+ * back empty while the Worker itself looked healthy. Yahoo's chart endpoint
+ * serves the same few numbers and answers the Cloudflare edge, so the upstream
+ * is Yahoo now.
+ *
+ * It carries no separate settled-close field: `regularMarketPrice` IS the close
+ * once the session ends, so `close` and `last` are the same number here. The
+ * page already prefers `close` only after 16:00 ET, which stays correct.
  *
  * NOT AN OPEN PROXY. The symbol list is hardcoded and the upstream is a single
  * fixed host. A caller cannot ask it to fetch anything else. That distinction
@@ -26,14 +32,14 @@
  * Then point the frontend's QUOTE_RELAY at the deployed URL.
  */
 
-const UPSTREAM = 'https://cdn.cboe.com/api/global/delayed_quotes/quotes/';
+const UPSTREAM = 'https://query1.finance.yahoo.com/v8/finance/chart/';
 const SYMBOLS = ['MSTR', 'STRC', 'ASST', 'SATA', 'SATS', 'DFDV', 'CHAD'];   // allowlist — do not make dynamic
 const ALLOWED_ORIGINS = [
   'https://treasurytracker.net',
   'https://www.treasurytracker.net',
   'http://localhost:4173',                              // local dev
 ];
-const EDGE_TTL = 10;      // seconds; Cboe itself serves s-maxage=5
+const EDGE_TTL = 30;      // seconds; Yahoo is real-time, not 15-min delayed
 
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -46,19 +52,27 @@ function corsHeaders(origin) {
 }
 
 async function quote(sym, ctx) {
-  const req = new Request(UPSTREAM + sym + '.json', { cf: { cacheTtl: EDGE_TTL, cacheEverything: true } });
+  const url = UPSTREAM + encodeURIComponent(sym) + '?interval=1d&range=5d';
+  const req = new Request(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+    cf: { cacheTtl: EDGE_TTL, cacheEverything: true },
+  });
   const r = await fetch(req);
   if (!r.ok) return null;
-  const d = (await r.json()).data;
-  if (!d) return null;
+  const m = (await r.json())?.chart?.result?.[0]?.meta;
+  if (!m || !(m.regularMarketPrice > 0)) return null;
+  const px = m.regularMarketPrice;
   return {
-    // the official 4:00pm consolidated print; present and stable after the bell
-    close: d.close ?? null,
-    // 15-minute delayed last trade — moves during the session and after hours
-    last: d.current_price ?? null,
-    prevClose: d.prev_day_close ?? null,
-    lastTradeTime: d.last_trade_time ?? null,   // ET, e.g. "2026-09-18T15:59:59"
-    volume: d.volume ?? null,
+    // Yahoo has no separate settled-close field: once the session is over this
+    // price IS the close, which is the only time the page reads `close`
+    close: px,
+    last: px,
+    prevClose: m.chartPreviousClose ?? m.previousClose ?? null,
+    // seconds since the epoch upstream; ISO here, as the old shape promised
+    lastTradeTime: m.regularMarketTime
+      ? new Date(m.regularMarketTime * 1000).toISOString()
+      : null,
+    volume: m.regularMarketVolume ?? null,
   };
 }
 

@@ -3104,7 +3104,9 @@ function isPreClose(stamp){
      after 16:00 ET      Cboe's `close` is authoritative for all of them.
    Leave QUOTE_RELAY empty and everything below is a no-op — the page keeps its
    existing behaviour. */
-const QUOTE_RELAY = "https://treasurytracker-quotes.apxusd-supply-1337.workers.dev/";
+// The account's workers.dev subdomain was renamed from apxusd-supply-1337 to
+// pete1337, which silently 404'd every call here (Cloudflare error 1042).
+const QUOTE_RELAY = "https://treasurytracker-quotes.pete1337.workers.dev/";
 
 async function fetchCboe(){
   if(!QUOTE_RELAY) return;
