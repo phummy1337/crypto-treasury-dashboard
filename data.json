@@ -1,7 +1,7 @@
 {
   "asOf": "2026-12-23",
   "priceAsOf": "2026-12-23",
-  "btcPriceUsd": 46838,
+  "btcPriceUsd": 47045,
   "btcSupply": 21000000,
   "btcCirculating": 20124390,
   "companies": {
@@ -12,20 +12,20 @@
       "prefTicker": "STRC",
       "asset": "BTC",
       "accent": "#ed1946",
-      "stockPrice": 59.91,
-      "dayChangePct": -2.6,
-      "sharesOutstanding": 450.76,
+      "stockPrice": 61.17,
+      "dayChangePct": -0.54,
+      "sharesOutstanding": 450.77,
       "betaBtc": 1.47,
       "week52Low": 53.63,
       "week52High": 195.94,
-      "prefPrice": 98.18,
+      "prefPrice": 98.53,
       "holdings": 855000,
       "pctSupply": 4.0714,
       "netChangeYtd": 182500,
       "btcPerDay": 1042,
       "btcPerWeek": 7300,
       "avgCost": 75340,
-      "satsPerShareBasic": 189680,
+      "satsPerShareBasic": 189675,
       "satsPerShareDiluted": 178016,
       "btcYieldYtd": -8.7,
       "btcYieldQtd": -5.2,
@@ -41,7 +41,7 @@
       "prefNotional": 11241,
       "annualObligations": 1257,
       "staking": 0,
-      "prefChangePct": -0.14,
+      "prefChangePct": 0.21,
       "yearEnd": {
         "2020": 70470,
         "2021": 124391,
@@ -141,7 +141,7 @@
       "capStructAsOf": "2026-03-31 (10-Q)",
       "dilutedShares": 480.29,
       "marketCapBasic": 29540,
-      "navPremiumBasic": 0.675,
+      "navPremiumBasic": 0.684,
       "treasuryDate": "2026-12-21",
       "bpsHistory": {
         "dates": [
@@ -2052,7 +2052,7 @@
           95.08,
           96.68,
           98.36,
-          98.05
+          98.4
         ],
         "notional": [
           null,
@@ -3315,7 +3315,7 @@
           59.15,
           57.98,
           61.51,
-          59.94
+          61.03
         ],
         "mnav": [
           1.474,
@@ -3764,9 +3764,9 @@
           1.02,
           0.99,
           0.993,
-          1.023,
-          0.998,
-          1.005
+          1.021,
+          0.997,
+          1.012
         ],
         "net": [
           1.621,
@@ -3783,7 +3783,7 @@
           1.514,
           1.563,
           1.525,
-          1.542,
+          1.541,
           1.517,
           1.58,
           1.566,
@@ -3810,7 +3810,7 @@
           1.385,
           1.347,
           1.31,
-          1.317,
+          1.316,
           1.299,
           1.237,
           1.27,
@@ -3818,7 +3818,7 @@
           1.279,
           1.292,
           1.346,
-          1.245,
+          1.244,
           1.279,
           1.261,
           1.269,
@@ -3838,7 +3838,7 @@
           1.234,
           1.214,
           1.231,
-          1.232,
+          1.231,
           1.214,
           1.197,
           1.194,
@@ -3880,9 +3880,9 @@
           1.095,
           1.117,
           1.14,
-          1.107,
+          1.106,
           1.114,
-          1.094,
+          1.093,
           1.108,
           1.114,
           1.156,
@@ -3901,7 +3901,7 @@
           1.294,
           1.267,
           1.304,
-          1.287,
+          1.286,
           1.266,
           1.257,
           1.295,
@@ -3909,7 +3909,7 @@
           1.295,
           1.296,
           1.279,
-          1.273,
+          1.272,
           1.3,
           1.288,
           1.289,
@@ -3982,7 +3982,7 @@
           1.314,
           1.36,
           1.406,
-          1.395,
+          1.394,
           1.398,
           1.408,
           1.407,
@@ -4009,7 +4009,7 @@
           1.328,
           1.319,
           1.319,
-          1.388,
+          1.387,
           1.376,
           1.381,
           1.366,
@@ -4102,7 +4102,7 @@
           1.043,
           1.072,
           1.065,
-          1.072,
+          1.071,
           1.094,
           1.047,
           1.035,
@@ -4133,7 +4133,7 @@
           1.186,
           1.195,
           1.173,
-          1.161,
+          1.16,
           1.194,
           1.196,
           1.192,
@@ -4215,9 +4215,9 @@
           1.039,
           0.993,
           0.998,
-          1.044,
-          1.006,
-          1.016
+          1.041,
+          1.004,
+          1.027
         ]
       },
       "strcNotionalSteps": [
@@ -4461,7 +4461,7 @@
         "prefMo": 0,
         "commonMo": 837
       },
-      "floatSharesM": 431.12,
+      "floatSharesM": 431.13,
       "prefShortInterest": {
         "dates": [
           "Dec 15",
@@ -4624,7 +4624,7 @@
       "borrowFee": {
         "pct": 0.41,
         "avail": 10000000,
-        "asOf": "2026-12-23 12:32:39"
+        "asOf": "2026-12-23 15:09:07"
       },
       "borrowFeeHist": {
         "iso": [
@@ -4848,8 +4848,8 @@
       },
       "prefBorrowFee": {
         "pct": 4.4,
-        "avail": 9700000,
-        "asOf": "2026-12-23 12:32:39"
+        "avail": 9600000,
+        "asOf": "2026-12-23 15:09:07"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -5071,26 +5071,26 @@
           4.4
         ]
       },
-      "assumedDilutedShares": 480.29,
+      "assumedDilutedShares": 480.3,
       "_dilOverlayM": 29.5285,
-      "netSatsPerShare": 125931,
-      "netMnavPub": 1.0162,
-      "amplificationPub": 1.4932,
-      "breakevenArrPub": 3.1418,
+      "netSatsPerShare": 126232,
+      "netMnavPub": 1.032,
+      "amplificationPub": 1.4897,
+      "breakevenArrPub": 3.1266,
       "hurdleArrPub": 10.267,
-      "floorArrPub": -12.8895,
-      "creditDurationPub": 5.6028,
+      "floorArrPub": -12.8956,
+      "creditDurationPub": 5.6291,
       "netDilutedShares": 454.68,
       "atm": {
         "ticker": "STRC",
         "par": 100.0,
         "threshold": 99.95,
         "status": "standby",
-        "vsPar": -1.82,
+        "vsPar": -1.47,
         "captureRate": 0.75,
         "captureBasis": "no issuance in the week to 2026-12-20",
         "asOf": "2026-12-23",
-        "todayTotalUsd": 72317278,
+        "todayTotalUsd": 149486630,
         "todayEligUsd": 0,
         "todayEstUsd": 0,
         "todayEstBtc": 0.0,
@@ -5428,18 +5428,18 @@
           },
           {
             "d": "2026-12-23",
-            "tot": 72317278,
+            "tot": 149486630,
             "elig": 0
           }
         ]
       },
-      "prevClose": 61.5092,
+      "prevClose": 61.5021,
       "priceDateET": "2026-12-23",
       "filingWatch": {
         "latestOnEdgar": "2026-12-21",
         "ingested": "2026-12-21"
       },
-      "netLeveragePub": 4.9382,
+      "netLeveragePub": 4.9143,
       "costBasisFiledM": 64420,
       "rvol": {
         "mult": 1.06,
@@ -5461,13 +5461,13 @@
       "prefTicker": "SATA",
       "asset": "BTC",
       "accent": "#4c9fff",
-      "stockPrice": 10.92,
-      "dayChangePct": 1.11,
+      "stockPrice": 11.13,
+      "dayChangePct": 3.06,
       "sharesOutstanding": 129.45,
       "betaBtc": 1.66,
       "week52Low": 7.16,
       "week52High": 30.75,
-      "prefPrice": 79.71,
+      "prefPrice": 79.85,
       "holdings": 44350,
       "pctSupply": 0.2112,
       "netChangeYtd": 36723,
@@ -5490,7 +5490,7 @@
       "prefNotional": 2121,
       "annualObligations": 290,
       "staking": 0,
-      "prefChangePct": 0.92,
+      "prefChangePct": 1.1,
       "yearEnd": {
         "2025": 7627
       },
@@ -5512,7 +5512,7 @@
       "capStructAsOf": "2026-06-18 (8-K)",
       "dilutedShares": 132.15,
       "marketCapBasic": 925,
-      "navPremiumBasic": 0.68,
+      "navPremiumBasic": 0.691,
       "treasuryDate": "2026-12-18",
       "bpsHistory": {
         "dates": [
@@ -6710,7 +6710,7 @@
           76.47,
           76.83,
           79.03,
-          79.79
+          79.72
         ],
         "notional": [
           null,
@@ -7716,7 +7716,7 @@
           9.4,
           9.4,
           10.8,
-          10.92
+          11.13
         ],
         "mnav": [
           1.172,
@@ -8075,7 +8075,7 @@
           1.385,
           1.428,
           1.424,
-          1.466
+          1.474
         ],
         "net": [
           1.287,
@@ -8434,7 +8434,7 @@
           2.92,
           3.421,
           2.884,
-          3.247
+          3.246
         ]
       },
       "cashUsd": 422.2,
@@ -8604,9 +8604,9 @@
         "dtcLive": 0.24
       },
       "borrowFee": {
-        "pct": 0.69,
+        "pct": 0.64,
         "avail": 2000000,
-        "asOf": "2026-12-23 12:32:39"
+        "asOf": "2026-12-23 15:09:07"
       },
       "borrowFeeHist": {
         "iso": [
@@ -8825,13 +8825,13 @@
           0.67,
           0.61,
           0.82,
-          0.69
+          0.64
         ]
       },
       "prefBorrowFee": {
-        "pct": 22.83,
-        "avail": 1000000,
-        "asOf": "2026-12-23 12:32:39"
+        "pct": 22.74,
+        "avail": 950000,
+        "asOf": "2026-12-23 15:09:07"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -9050,23 +9050,23 @@
           20.75,
           23.69,
           21.27,
-          22.83
+          22.74
         ]
       },
       "_dilOverlayM": 2.7019,
       "assumedDilutedShares": 132.15,
-      "netSatsPerShare": 6887,
+      "netSatsPerShare": 7004,
       "netDilutedShares": 132.15,
       "atm": {
         "ticker": "SATA",
         "par": 100.0,
         "threshold": 99.95,
         "status": "standby",
-        "vsPar": -20.29,
+        "vsPar": -20.15,
         "captureRate": 0.75,
         "captureBasis": "no issuance in the week to 2026-12-18",
         "asOf": "2026-12-23",
-        "todayTotalUsd": 6193700,
+        "todayTotalUsd": 10405844,
         "todayEligUsd": 0,
         "todayEstUsd": 0,
         "todayEstBtc": 0.0,
@@ -9398,7 +9398,7 @@
           },
           {
             "d": "2026-12-23",
-            "tot": 6193700,
+            "tot": 10405844,
             "elig": 0
           }
         ]
@@ -9573,7 +9573,7 @@
       },
       "pref2": {
         "ticker": "SATS",
-        "price": 79.15,
+        "price": 78.51,
         "rate": 15.0,
         "stated": 100.0,
         "notional": 718
@@ -9721,7 +9721,7 @@
           75.1,
           76.35,
           79.49,
-          79.15
+          78.51
         ],
         "notional": [
           718,
@@ -9841,10 +9841,10 @@
         "prefMo": 0,
         "commonMo": 0
       },
-      "stockPrice": 1.94,
-      "prevClose": 1.962,
+      "stockPrice": 1.99,
+      "prevClose": 1.9648,
       "priceDateET": "2026-12-23",
-      "dayChangePct": -1.12,
+      "dayChangePct": 1.28,
       "sharesOutstanding": 39.74,
       "holdings": 2643916,
       "pctSupply": 0.4433,
@@ -9884,13 +9884,13 @@
           "coupon": 5.0,
           "maturity": null,
           "put": null,
-          "principal": 28.592,
+          "principal": 28.86,
           "convPrice": null,
           "convRate": null,
           "solAmount": 487000.0
         }
       ],
-      "seniorDebt": 190.64,
+      "seniorDebt": 190.91,
       "capStructAsOf": "2026-12-23 (DFDV dashboard)",
       "prefNotional": 16.01,
       "prefBreakdown": [
@@ -9901,9 +9901,9 @@
           14.0
         ]
       ],
-      "annualObligations": 11.7,
+      "annualObligations": 11.71,
       "prefPrice": 9.94,
-      "prefChangePct": -0.15,
+      "prefChangePct": -0.1,
       "prefHistory": {
         "dates": [
           "Sep 8",
@@ -11808,9 +11808,9 @@
         "dtcLive": 0.18
       },
       "borrowFee": {
-        "pct": 5.54,
+        "pct": 5.57,
         "avail": 1000000,
-        "asOf": "2026-12-23 12:32:39"
+        "asOf": "2026-12-23 15:09:07"
       },
       "borrowFeeHist": {
         "iso": [
@@ -11917,13 +11917,13 @@
           4.42,
           4.32,
           3.83,
-          5.54
+          5.57
         ]
       },
       "prefBorrowFee": {
         "pct": 75.73,
         "avail": 15000,
-        "asOf": "2026-12-23 12:32:39"
+        "asOf": "2026-12-23 15:09:07"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -13146,7 +13146,7 @@
       59.15,
       57.98,
       61.51,
-      59.94
+      61.03
     ],
     "ASST": [
       17.24,
@@ -13513,7 +13513,7 @@
       9.4,
       9.4,
       10.8,
-      10.92
+      11.13
     ]
   },
   "weekly": {
@@ -15862,22 +15862,22 @@
     "options": [
       {
         "name": "Morpho apyUSD/apxUSD Supply",
-        "apy": 8.07
+        "apy": 8.12
       },
       {
         "name": "apxUSD vault on Morpho by Hyperithm",
-        "apy": 7.12
+        "apy": 7.68
       },
       {
         "name": "Morpho PT-apxUSD-11FEB2027/apxUSD Supply",
-        "apy": 7.93
+        "apy": 8.53
       },
       {
         "name": "Morpho PT-apyUSD-11FEB2027/apxUSD Supply",
-        "apy": 7.47
+        "apy": 8.04
       }
     ]
   },
-  "solPriceUsd": 58.71,
-  "solCirculating": 596472568
+  "solPriceUsd": 59.26,
+  "solCirculating": 596472510
 }
