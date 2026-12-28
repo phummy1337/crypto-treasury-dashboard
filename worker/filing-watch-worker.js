@@ -30,7 +30,7 @@
 const REPO = 'phummy1337/crypto-treasury-dashboard';
 const WORKFLOW = 'refresh.yml';
 const DATA_URL = 'https://treasurytracker.net/data.json';
-const CIKS = { MSTR: '0001050446', ASST: '0001920406' };
+const CIKS = { MSTR: '0001050446', ASST: '0001920406', DFDV: '0001805526' };
 // SEC's fair-access policy wants a descriptive UA with contact info
 const SEC_UA = 'treasurytracker filing-watch pete@defidevcorp.com';
 
@@ -76,14 +76,14 @@ async function dispatch(env) {
 }
 
 async function check(env, { force = false } = {}) {
-  const [have, mstr, asst] = await Promise.all([
-    ingested(), newestFiling(CIKS.MSTR), newestFiling(CIKS.ASST),
-  ]);
-  const edgar = { MSTR: mstr, ASST: asst };
+  const tks = Object.keys(CIKS);
+  const [have, ...newest] = await Promise.all([ingested(), ...tks.map(tk => newestFiling(CIKS[tk]))]);
+  const edgar = Object.fromEntries(tks.map((tk, i) => [tk, newest[i]]));
   const behind = Object.keys(CIKS).filter(
     tk => edgar[tk] && have[tk] && edgar[tk] > have[tk]
   );
-  const result = { checkedAt: new Date().toISOString(), edgar, ingested: have, behind, dispatched: false };
+  const result = { checkedAt: new Date().toISOString(), edgar, ingested: have, behind,
+    tokenSet: Boolean(env.GH_TOKEN), dispatched: false };
   if (behind.length || force) {
     const d = await dispatch(env);
     result.dispatched = d.ok;
@@ -92,9 +92,39 @@ async function check(env, { force = false } = {}) {
   return result;
 }
 
+// A federal holiday observed on this Monday (month 1-12)? Either the market or EDGAR is
+// closed then, so the week's filings come on Tuesday.
+function mondayHoliday(month, day) {
+  const nth = Math.ceil(day / 7);
+  if (month === 1 && nth === 3) return true;                 // MLK Day
+  if (month === 2 && nth === 3) return true;                 // Presidents' Day
+  if (month === 5 && day > 24) return true;                  // Memorial Day
+  if (month === 9 && nth === 1) return true;                 // Labor Day
+  if (month === 10 && nth === 2) return true;                // Columbus Day (market open, EDGAR shut)
+  // fixed dates, falling on the Monday or on the Sunday before it
+  return [[1, 1], [6, 19], [7, 4], [11, 11], [12, 25]]
+    .some(([m, d]) => month === m && (day === d || day === d + 1));
+}
+
+// 7:00-9:00am ET on Monday, or on Tuesday when Monday is a holiday. Worked out in ET here
+// because the cron is UTC-only and has to span both EST and EDT.
+export function inWindow(ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hourCycle: 'h23', weekday: 'short',
+    year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+  }).formatToParts(ms).map(x => [x.type, x.value]));
+  const mins = +p.hour * 60 + +p.minute;
+  if (mins < 7 * 60 || mins > 9 * 60) return false;
+  if (p.weekday === 'Mon') return true;                      // on a holiday it just finds nothing
+  if (p.weekday !== 'Tue') return false;
+  const mon = new Date(Date.UTC(+p.year, +p.month - 1, +p.day - 1));
+  return mondayHoliday(mon.getUTCMonth() + 1, mon.getUTCDate());
+}
+
 export default {
   // Cron ticks — see wrangler.filing-watch.toml for the schedule
   async scheduled(event, env, ctx) {
+    if (!inWindow(event.scheduledTime)) return;
     ctx.waitUntil(check(env).then(r => console.log(JSON.stringify(r))));
   },
   // Manual probe: GET reports status; ?dispatch=1&key=<WATCH_KEY> forces a run.
