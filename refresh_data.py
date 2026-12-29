@@ -221,10 +221,12 @@ def _end_at(steps, point):
 
 # Insider super-voting Class B shares (millions) — never part of the float.
 # From the 2026-03-31 10-Q covers (iXBRL dei:EntityCommonStockSharesOutstanding):
-# MSTR 19,640,250 (unchanged for years) · ASST 9,870,636. Update on a B->A conversion.
-CLASS_B_SHARES_M = {"MSTR": 19.640250, "ASST": 9.870636}
+# MSTR 19,640,250 (unchanged for years; same on the 2026-09-30 10-Q). ASST's converts to
+# Class A over time, so fetch_sata_notional replaces this with the newest weekly 8-K's
+# count: the 10-Q figure of 9,870,636 was still in use when 8,180,825 were left.
+CLASS_B_SHARES_M = {"MSTR": 19.640250, "ASST": 8.180825}
 
-# Nasdaq reports historical short interest in as-traded (unadjusted) shares.
+# FINRA reports historical short interest in as-traded (unadjusted) shares.
 # ASST ran a 1-for-20 reverse split effective 2026-02-06 (8-K dp240990), so
 # settlements before that date are divided by 20 to match today's share count.
 SI_SPLITS = {"ASST": [("2026-02-06", 20)]}
@@ -234,7 +236,7 @@ SI_SPLITS = {"ASST": [("2026-02-06", 20)]}
 _SHARES_HIST = {}
 # daily share volume per PREFERRED ticker, from the tracker's price log — used for
 # the preferreds' days-to-cover. Commons volume is not kept here: fetch_short_interest
-# pulls it from Nasdaq (_nasdaq_vol) and consumes it within the loop iteration.
+# pulls it from Nasdaq (_daily_vol) and consumes it within the loop iteration.
 _VOL_HIST = {}
 # intraday 15-min candles per preferred ticker, for the ATM tracker
 _ATM_CANDLES = {}
@@ -311,10 +313,10 @@ def _asst_pref2(co, row, today):
     p2 = {"ticker": "SATS", "price": px, "rate": row.get("dividendRate") or SATS["rate"],
           "stated": SATS["stated"], "notional": nM}
     try:
-        rows = [r for r in _nasdaq_closes("SATS") if r[0] >= SATS["closed"]]
+        rows = [r for r in _daily_closes("SATS") if r[0] >= SATS["closed"]]
     except Exception as e:
         rows = []
-        log(f"[skip] Nasdaq SATS closes: {e} — adding a snapshot point instead")
+        log(f"[skip] SATS closes: {e} — adding a snapshot point instead")
     if rows:
         co["pref2History"] = {"dates": [_iso_lbl(d, "%b %-d") for d, _c, _v in rows],
                               "iso": [d for d, _c, _v in rows],
@@ -1364,12 +1366,12 @@ def _atm_allocation(text, raised):
     # a bare "and", and the first purpose swallowed the second's "$103". Aug 2026's
     # footnotes say "in proceeds" and "were added to Strategy's cash balance".
     for m in re.finditer(r"\$\s?([\d,.]+)\s*(million|billion)\s+in (?:net )?proceeds[^.$]{0,80}?"
-                         r"were (?:used|added) to ([^,.$]{0,90})", tbl):
+                         r"were (?:used|added|allocated) to ([^,.$]{0,90})", tbl):
         v = float(m.group(1).replace(",", "")) * (1000 if m.group(2) == "billion" else 1)
         lab = _alloc_label(m.group(3))
         if lab:
             parts.append(f"{lab} ${v:,.0f}M"); named += v
-    rem = re.search(r"(?:remaining|The) net proceeds[^.]{0,80}?were used to ([^,.$]{0,90})", tbl)
+    rem = re.search(r"(?:remaining|The) net proceeds[^.]{0,80}?were (?:used|allocated) to ([^,.$]{0,90})", tbl)
     if rem and (lab := _alloc_label(rem.group(1))):
         left = raised - named
         approx = "~" if named else ""      # backed out of the itemised buckets, or the whole raise
@@ -1700,7 +1702,7 @@ def fetch_sata_notional(data):
         return
     r = sub["filings"]["recent"]
     docpat = re.compile(r"^(?:asst-\d{8}\.htm|.*8k.*\.htm)$", re.I)
-    scanned = 0
+    scanned, class_b = 0, None
     for i in range(len(r["form"])):          # EDGAR lists newest first
         if r["form"][i] != "8-K" or not docpat.match(r["primaryDocument"][i] or ""):
             continue
@@ -1710,6 +1712,9 @@ def fetch_sata_notional(data):
         try:
             txt = _edgar_text(url)
             got = _asst_sata_counts(txt)
+            cb = re.search(r"Class B common stock [\d,]+ ([\d,]{7,})", txt)
+            if cb and not class_b:               # newest filing first, so the first match stands
+                class_b = CLASS_B_SHARES_M["ASST"] = int(cb.group(1).replace(",", "")) / 1e6
             for d, sh in _asst_sats_counts(txt):
                 ssteps[d] = round(sh / 1e4, 4)        # shares x $100 stated, in $mm
         except Exception:
@@ -2266,31 +2271,59 @@ NASDAQ_UA = {"User-Agent": UA["User-Agent"], "Accept": "application/json",
              "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"}
 
 
+_NASDAQ_DOWN = False     # set by the first connection failure, so one outage costs one timeout
+
+
+def _nasdaq_get(url):
+    """JSON from api.nasdaq.com. It stopped answering around 2026-12-15, from GitHub's
+    runners and elsewhere, and a 25s timeout per call made up most of each run."""
+    global _NASDAQ_DOWN
+    if _NASDAQ_DOWN:
+        raise ConnectionError("Nasdaq already failed this run")
+    req = urllib.request.Request(url, headers=NASDAQ_UA)
+    try:
+        raw = urllib.request.urlopen(req, timeout=12, context=_SSL_CTX).read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError:
+        raise                                  # it answered: only this request failed
+    except OSError as e:                       # timeouts, resets, URLError
+        _NASDAQ_DOWN = True
+        raise ConnectionError(f"Nasdaq unreachable ({e})") from e
+    return json.loads(raw)
+
+
+def _relay_history(sym):
+    """[(iso date, close, volume), ...] of finished sessions from our quote relay, oldest first."""
+    j = get_json(f"{QUOTE_RELAY}?history={sym}", timeout=25)
+    rows = [(d, float(c), int(v or 0)) for d, c, v in j.get("rows") or [] if c]
+    rows = _settled_sessions(rows, datetime.datetime.now(ET))    # its last bar can be today's, still open
+    if not rows:
+        raise ValueError(f"the relay has no history for {sym}")
+    return rows
+
+
 def _nasdaq_rows(sym, days=420):
     """Nasdaq's daily history rows for sym, newest first (split-adjusted)."""
     frm = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
     url = (f"https://api.nasdaq.com/api/quote/{sym}/historical?assetclass=stocks"
            f"&limit=9999&fromdate={frm}&todate={datetime.date.today().isoformat()}")
-    req = urllib.request.Request(url, headers=NASDAQ_UA)
-    raw = urllib.request.urlopen(req, timeout=25, context=_SSL_CTX).read().decode("utf-8", "ignore")
-    return ((json.loads(raw)["data"] or {}).get("tradesTable") or {}).get("rows") or []
+    return ((_nasdaq_get(url)["data"] or {}).get("tradesTable") or {}).get("rows") or []
 
 
-def _nasdaq_vol(sym, days=420):
-    """Daily share volume [(iso date, volume), ...] from Nasdaq (split-adjusted)."""
+def _daily_vol(sym):
+    """Daily share volume [(iso date, volume), ...], split-adjusted, oldest first."""
+    return [(d, v) for d, _c, v in _daily_closes(sym) if v]
+
+
+def _daily_closes(sym, days=420):
+    """Daily [(iso date, close, volume), ...], oldest first: Nasdaq, else our quote relay."""
+    try:
+        raw = _nasdaq_rows(sym, days)
+    except Exception as e:
+        rows = _relay_history(sym)
+        log(f"[history] {sym}: {len(rows)} sessions to {rows[-1][0]} from the relay ({e})")
+        return rows
     out = []
-    for r in _nasdaq_rows(sym, days):
-        d = datetime.datetime.strptime(r["date"], "%m/%d/%Y").date().isoformat()
-        v = str(r.get("volume") or "").replace(",", "")
-        if v.isdigit() and int(v):
-            out.append((d, int(v)))
-    return sorted(out)
-
-
-def _nasdaq_closes(sym, days=420):
-    """Daily [(iso date, close, volume), ...] from Nasdaq, oldest first."""
-    out = []
-    for r in _nasdaq_rows(sym, days):
+    for r in raw:
         try:
             d = datetime.datetime.strptime(r["date"], "%m/%d/%Y").date().isoformat()
             c = float(str(r.get("close") or "").replace("$", "").replace(",", ""))
@@ -2330,34 +2363,64 @@ def _dtc_live(sih, volhist):
     return round(sih["si"][-1] / avg, 2) if avg else None
 
 
-def _nasdaq_si(sym):
-    """Semi-monthly short-interest history for one symbol from Nasdaq."""
-    url = f"https://api.nasdaq.com/api/quote/{sym}/short-interest?assetClass=stocks"
-    req = urllib.request.Request(url, headers=NASDAQ_UA)
-    raw = urllib.request.urlopen(req, timeout=25, context=_SSL_CTX).read().decode("utf-8", "ignore")
-    rows = list(reversed(json.loads(raw)["data"]["shortInterestTable"]["rows"]))  # oldest -> newest
-    dts, isod, dtc, si = [], [], [], []
-    for r in rows:
-        d = datetime.datetime.strptime(r["settlementDate"], "%m/%d/%Y").date()
+FINRA_SI = "https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest"
+
+
+def _finra_rows(sym):
+    """[(settlement date, shares short, days to cover), ...] from FINRA, who publish the
+    figures Nasdaq republishes. Open API, no key. Oldest first, newest 24 settlements."""
+    today = datetime.date.today()
+    body = json.dumps({"limit": 100,
+        "compareFilters": [{"compareType": "EQUAL", "fieldName": "symbolCode", "fieldValue": sym}],
+        "dateRangeFilters": [{"fieldName": "settlementDate",
+                              "startDate": (today - datetime.timedelta(days=400)).isoformat(),
+                              "endDate": today.isoformat()}]}).encode()
+    req = urllib.request.Request(FINRA_SI, data=body, headers={
+        "Content-Type": "application/json", "Accept": "application/json", "User-Agent": UA["User-Agent"]})
+    raw = urllib.request.urlopen(req, timeout=25, context=_SSL_CTX).read()
+    # SATS was EchoStar's symbol until Strive's preferred listed
+    first = SATS["closed"] if sym == "SATS" else ""
+    rows = {r["settlementDate"]: (r["settlementDate"], int(r["currentShortPositionQuantity"]),
+                                  float(r.get("daysToCoverQuantity") or 0))
+            for r in json.loads(raw or b"[]")
+            if r["settlementDate"] >= first and r.get("currentShortPositionQuantity")}
+    return sorted(rows.values())[-24:]
+
+
+def _nasdaq_si_rows(sym):
+    """The same from Nasdaq, for when FINRA is down."""
+    out = []
+    for r in _nasdaq_get(f"https://api.nasdaq.com/api/quote/{sym}/short-interest"
+                         "?assetClass=stocks")["data"]["shortInterestTable"]["rows"]:
         v = str(r["interest"]).replace(",", "")
-        if not v.isdigit():     # a settlement with no figure reads "N/A" (CHAD's first, 09/15/2026)
-            continue
-        shares = int(v)
+        if v.isdigit():         # a settlement with no figure reads "N/A" (CHAD's first, 09/15/2026)
+            out.append((datetime.datetime.strptime(r["settlementDate"], "%m/%d/%Y").date().isoformat(),
+                        int(v), float(r["daysToCover"])))
+    return sorted(out)
+
+
+def _short_interest(sym):
+    """Semi-monthly short-interest history for one symbol."""
+    try:
+        rows = _finra_rows(sym)
+    except Exception as e:
+        log(f"[skip] FINRA short interest {sym}: {e} — trying Nasdaq")
+        rows = _nasdaq_si_rows(sym)
+    si = []
+    for iso, shares, _dtc in rows:
         for eff, ratio in SI_SPLITS.get(sym, []):     # normalize pre-split settlements
-            if d.isoformat() < eff:
+            if iso < eff:
                 shares = round(shares / ratio)
-        dts.append(d.strftime("%b %-d"))
-        isod.append(d.isoformat())
-        dtc.append(round(float(r["daysToCover"]), 2))
         si.append(shares)
-    return {"dates": dts, "iso": isod, "dtc": dtc, "si": si} if dtc else None
+    return {"dates": [_iso_lbl(r[0], "%b %-d") for r in rows], "iso": [r[0] for r in rows],
+            "dtc": [round(r[2], 2) for r in rows], "si": si} if rows else None
 
 
 def fetch_short_interest(data):
-    """Days to cover + short interest history from Nasdaq (common + preferred)."""
+    """Days to cover + short interest history from FINRA (common + preferred)."""
     for sym, co in data["companies"].items():
         try:
-            sih = _nasdaq_si(sym)
+            sih = _short_interest(sym)
             if sih:
                 # % of float at each settlement: shares outstanding on that date
                 # (tracker daily history) minus the insider Class B block
@@ -2372,13 +2435,13 @@ def fetch_short_interest(data):
                 sih["pctFloat"] = pct
                 try:                                   # trailing-10d days to cover
                     try:
-                        vols = _nasdaq_vol(sym)
+                        vols = _daily_vol(sym)
                     except Exception:
                         vols = _yahoo_vol(sym)
                     sih["dtc10"] = _dtc10(sih, vols)
                     sih["dtcLive"] = _dtc_live(sih, vols)
                 except Exception as e:
-                    log(f"[skip] {sym} volume for DTC-10d: {e} — falling back to Nasdaq DTC")
+                    log(f"[skip] {sym} volume for DTC-10d: {e} — falling back to FINRA's DTC")
                 co["shortInterest"] = sih
                 co["daysToCover"] = sih["dtc"][-1]
                 log(f"[short interest] {sym}: {len(sih['dtc'])} pts, latest DTC {sih['dtc'][-1]}, "
@@ -2400,11 +2463,11 @@ def fetch_short_interest(data):
 
 
 def _pref_short_interest(sym, hist, stated):
-    """Nasdaq short interest for one preferred series, or None before its first figure.
+    """Short interest for one preferred series, or None before its first figure.
 
     % of float: the float is notional outstanding ÷ stated amount ($100; CHAD $10) on
     each settlement date, from the series' own notional history."""
-    sih = _nasdaq_si(sym)
+    sih = _short_interest(sym)
     if not sih:
         return None
     steps = [(d, n) for d, n in zip(hist.get("iso") or [], hist.get("notional") or []) if n]
@@ -3229,7 +3292,7 @@ def _dfdv_chad(co):
     # into FINRA's short interest, its volume read 6.3 days to cover, not about 0.3.
     # If Nasdaq fails, its prices still draw the chart, without the volume.
     snap_et = datetime.datetime.now(ET)
-    rows = _nasdaq_closes("CHAD")
+    rows = _daily_closes("CHAD")
     if not rows:
         ch = _dfdv("chad/history", timeout=40, tries=3)
         rows = sorted((r["date"], float(r["close"]), None)
@@ -3381,7 +3444,7 @@ def _dfdv_closes(co, data, steps, sol_hist, adj_ratio):
     and the price beside DFDV's own EV series. That series leaves CHAD out of EV; it
     goes back in here, as preferred does for MSTR and ASST. Net mNAV is rebuilt from
     the same series, since DFDV publishes no net history."""
-    closes = _nasdaq_closes("DFDV")
+    closes = _daily_closes("DFDV")
     if not closes:
         return
     snap_et = datetime.datetime.now(ET)
@@ -3728,7 +3791,7 @@ def main():
     fetch_strategy_kpi(data)          # re-apply: holdings sets cash from the 8-K balances; live wins
     fetch_dfdv_filings(data)          # SEC EDGAR: DFDV's filed SOL weeks, CHAD rate, offerings
     fetch_dfdv(data)                  # DFDV dashboard API: the SOL treasury and CHAD
-    fetch_short_interest(data)        # Nasdaq: days to cover (semi-monthly)
+    fetch_short_interest(data)        # FINRA: days to cover (semi-monthly)
     fetch_borrow_fees(data)           # ChartExchange/IBKR: annualized cost to short
     fetch_atm(data)                   # preferred ATM issuance estimate + filing calibration
     apply_sats_proceeds(data)         # SATS cash belongs with the SATS claim

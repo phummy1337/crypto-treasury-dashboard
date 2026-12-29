@@ -51,6 +51,23 @@ function corsHeaders(origin) {
   };
 }
 
+const etDate = sec => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(sec * 1000);
+
+// The close of the session before the one being quoted, from the daily bars. Not
+// meta.chartPreviousClose: that is the close before the whole 5-day range, a week back,
+// and it showed ASST up 32% on a 7% day (2026-12-28).
+export function previousClose(result) {
+  const session = result?.meta?.regularMarketTime;
+  const closes = result?.indicators?.quote?.[0]?.close || [];
+  if (!session) return null;
+  const today = etDate(session);
+  let prev = null;
+  (result.timestamp || []).forEach((t, i) => {
+    if (closes[i] > 0 && etDate(t) < today) prev = closes[i];
+  });
+  return prev && Math.round(prev * 1e4) / 1e4;
+}
+
 async function quote(sym, ctx) {
   const url = UPSTREAM + encodeURIComponent(sym) + '?interval=1d&range=5d';
   const req = new Request(url, {
@@ -59,7 +76,8 @@ async function quote(sym, ctx) {
   });
   const r = await fetch(req);
   if (!r.ok) return null;
-  const m = (await r.json())?.chart?.result?.[0]?.meta;
+  const res = (await r.json())?.chart?.result?.[0];
+  const m = res?.meta;
   if (!m || !(m.regularMarketPrice > 0)) return null;
   const px = m.regularMarketPrice;
   return {
@@ -67,13 +85,31 @@ async function quote(sym, ctx) {
     // price IS the close, which is the only time the page reads `close`
     close: px,
     last: px,
-    prevClose: m.chartPreviousClose ?? m.previousClose ?? null,
+    prevClose: previousClose(res),     // null when unknown: the page then keeps its own change
     // seconds since the epoch upstream; ISO here, as the old shape promised
     lastTradeTime: m.regularMarketTime
       ? new Date(m.regularMarketTime * 1000).toISOString()
       : null,
     volume: m.regularMarketVolume ?? null,
   };
+}
+
+// ?history=DFDV: two years of daily [date, close, volume] for one allowlisted symbol. For
+// refresh_data.py, since Nasdaq's API stopped answering it (2026-12-15).
+export function dailyRows(result) {
+  const q = result?.indicators?.quote?.[0] || {};
+  return (result?.timestamp || [])
+    .map((t, i) => [etDate(t), q.close?.[i] > 0 ? Math.round(q.close[i] * 1e4) / 1e4 : null, q.volume?.[i] || 0])
+    .filter(row => row[1]);
+}
+
+async function history(sym) {
+  const r = await fetch(UPSTREAM + encodeURIComponent(sym) + '?interval=1d&range=2y', {
+    headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+    cf: { cacheTtl: 300, cacheEverything: true },
+  });
+  if (!r.ok) return null;
+  return dailyRows((await r.json())?.chart?.result?.[0]);
 }
 
 export default {
@@ -88,13 +124,23 @@ export default {
       return new Response('method not allowed', { status: 405, headers: corsHeaders(origin) });
     }
 
+    const want = new URL(request.url).searchParams.get('history');
+    if (want !== null) {
+      if (!SYMBOLS.includes(want)) {
+        return new Response('unknown symbol\n', { status: 400, headers: corsHeaders(origin) });
+      }
+      const rows = await history(want).catch(() => null);
+      return new Response(JSON.stringify({ symbol: want, rows: rows || [] }),
+        { status: rows?.length ? 200 : 502, headers: corsHeaders(origin) });
+    }
+
     const out = {};
     const results = await Promise.all(SYMBOLS.map(s => quote(s, ctx).catch(() => null)));
     SYMBOLS.forEach((s, i) => { if (results[i]) out[s] = results[i]; });
 
     return new Response(JSON.stringify({
-      source: 'cboe',
-      delayedMinutes: 15,
+      source: 'yahoo',
+      delayedMinutes: 0,
       fetchedAt: new Date().toISOString(),
       quotes: out,
     }), { headers: corsHeaders(origin) });

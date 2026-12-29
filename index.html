@@ -781,7 +781,7 @@
   <section id="shorts">
     <div class="sec-head"><h2>Short Interest</h2><span class="tag stub" id="tag-shorts">seed data</span></div>
     <p class="sec-note">How crowded the short side is, instrument by instrument — and what it costs to stay short.
-      <span class="evhint hint-icon" aria-label="Methodology" data-title="Short interest methodology" data-rows="Source~FINRA semi-monthly settlements, via Nasdaq|Bars~shares short ÷ float, at that settlement date|Common float~shares outstanding then − insider Class B|Preferred float~notional ÷ stated amount ($100; CHAD $10)|Line~days to cover on trailing 10-day avg volume|Why 10 days~≈ FINRA's own reporting window|Cost to short~IBKR indicative annualized borrow rate">&#9432;</span></p>
+      <span class="evhint hint-icon" aria-label="Methodology" data-title="Short interest methodology" data-rows="Source~FINRA semi-monthly settlements|Bars~shares short ÷ float, at that settlement date|Common float~shares outstanding then − insider Class B|Preferred float~notional ÷ stated amount ($100; CHAD $10)|Line~days to cover on trailing 10-day avg volume|Why 10 days~≈ FINRA's own reporting window|Cost to short~IBKR indicative annualized borrow rate">&#9432;</span></p>
     <div class="charts">
       <div class="chartcard">
         <h3><span class="dot" style="background:var(--mstr)"></span>MSTR — Short Interest</h3>
@@ -828,11 +828,11 @@
     <b>Sources &amp; methodology</b> — Prices as of <span id="priceAsOf">—</span>; data as of <span id="dataAsOf">—</span>. Data refreshes automatically throughout market hours.
     <ul>
       <li>Holdings, prices, shares, yields, preferred series: strategy.com / treasury.strive.com data feed</li>
-      <li>DFDV &amp; CHAD — SOL held: DFDV's weekly 8-Ks, with its dashboard for the days between; CHAD's rate and offerings: its 8-Ks; shares, debt, cash, CHAD notional and quotes, SOL per share: DeFi Development's dashboard (defidevcorp.com/dashboard); daily DFDV closes: Nasdaq</li>
+      <li>DFDV &amp; CHAD — SOL held: DFDV's weekly 8-Ks, with its dashboard for the days between; CHAD's rate and offerings: its 8-Ks; shares, debt, cash, CHAD notional and quotes, SOL per share: DeFi Development's dashboard (defidevcorp.com/dashboard); daily DFDV and CHAD closes: Nasdaq or Yahoo Finance</li>
       <li>Weekly accumulation, debt schedule, historical preferred &amp; cash: SEC EDGAR filings (8-K, 10-Q, XBRL)</li>
-      <li>Days to cover / short interest: Nasdaq (semi-monthly settlement data)</li>
+      <li>Days to cover / short interest: FINRA (semi-monthly settlement data)</li>
       <li>Live BTC and SOL prices: CoinGecko API</li>
-      <li>Live preferred quotes: strategy.com API (STRC, real-time) · Cboe delayed quotes (SATA, CHAD, ~15 min)</li>
+      <li>Live preferred quotes: strategy.com API (STRC, real-time) · Yahoo Finance (SATA, CHAD)</li>
     </ul>
     <div style="margin-top:8px;color:var(--faint)">Not investment advice. Confirm against each issuer's latest filing before relying on the ratios.</div>
   </div>
@@ -3089,7 +3089,7 @@ function isPreClose(stamp){
   return now != null && q != null && now >= 960 && q < 960;   // 960 = 16:00
 }
 
-/* ── Cboe relay ───────────────────────────────────────────────────────────────
+/* ── Quote relay (Yahoo since 2026-12-14; "Cboe" below is what it replaced) ───────────────────────────────────────────────────────────────
    Cboe carries an explicit `close` field — the official 4:00pm consolidated
    print, separate from the after-hours last trade — for every ticker here. It
    sends no CORS header and 403s preflight, so it is read through our own Worker
