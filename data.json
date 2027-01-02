@@ -1,7 +1,7 @@
 {
-  "asOf": "2027-01-01",
-  "priceAsOf": "2027-01-01",
-  "btcPriceUsd": 47841,
+  "asOf": "2027-01-02",
+  "priceAsOf": "2027-01-02",
+  "btcPriceUsd": 47111,
   "btcSupply": 21000000,
   "btcCirculating": 20124390,
   "companies": {
@@ -141,7 +141,7 @@
       "capStructAsOf": "2026-09-30 (10-Q)",
       "dilutedShares": 480.29,
       "marketCapBasic": 29540,
-      "navPremiumBasic": 0.693,
+      "navPremiumBasic": 0.714,
       "treasuryDate": "2026-12-21",
       "bpsHistory": {
         "dates": [
@@ -813,7 +813,7 @@
           196419,
           194053,
           189678,
-          188384,
+          188491,
           187652
         ],
         "basis": "basic"
@@ -2895,7 +2895,8 @@
           "Dec 29",
           "Dec 30",
           "Dec 31",
-          "Jan 1"
+          "Jan 1",
+          "Jan 2"
         ],
         "px": [
           338.41,
@@ -3355,6 +3356,7 @@
           62.61,
           62.42,
           64.1,
+          64.1,
           64.1
         ],
         "mnav": [
@@ -3805,17 +3807,18 @@
           0.99,
           0.994,
           1.021,
-          0.998,
+          0.997,
           1.018,
           1.022,
           1.008,
           1.02,
-          1.017,
-          0.997,
+          1.016,
+          0.996,
           1.006,
           0.966,
           0.998,
-          1.01
+          1.04,
+          1.041
         ],
         "net": [
           1.621,
@@ -4270,12 +4273,13 @@
           1.041,
           1.02,
           1.038,
-          1.033,
-          1.004,
-          1.018,
-          0.96,
-          1.006,
-          1.023
+          1.032,
+          1.003,
+          1.017,
+          0.959,
+          1.005,
+          1.068,
+          1.069
         ]
       },
       "strcNotionalSteps": [
@@ -4690,7 +4694,7 @@
       "borrowFee": {
         "pct": 0.39,
         "avail": 10000000,
-        "asOf": "2027-01-01 16:26:50"
+        "asOf": "2027-01-01 20:22:06"
       },
       "borrowFeeHist": {
         "iso": [
@@ -4933,7 +4937,7 @@
       "prefBorrowFee": {
         "pct": 6.44,
         "avail": 350000,
-        "asOf": "2027-01-01 16:26:50"
+        "asOf": "2027-01-01 20:22:06"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -5175,12 +5179,12 @@
       },
       "assumedDilutedShares": 485.16,
       "_dilOverlayM": 29.5285,
-      "netSatsPerShare": 127301,
+      "netSatsPerShare": 126353,
       "netMnavPub": 1.0107,
-      "amplificationPub": 1.4615,
-      "breakevenArrPub": 2.9989,
+      "amplificationPub": 1.4725,
+      "breakevenArrPub": 3.0473,
       "hurdleArrPub": 10.2297,
-      "floorArrPub": -13.5565,
+      "floorArrPub": -13.2842,
       "creditDurationPub": 5.64,
       "netDilutedShares": 459.55,
       "atm": {
@@ -5541,7 +5545,7 @@
         "latestOnEdgar": "2026-12-28",
         "ingested": "2026-12-28"
       },
-      "netLeveragePub": 4.7171,
+      "netLeveragePub": 4.7932,
       "costBasisFiledM": 64420,
       "rvol": {
         "mult": 1.13,
@@ -5564,7 +5568,7 @@
       "asset": "BTC",
       "accent": "#4c9fff",
       "stockPrice": 11.98,
-      "dayChangePct": 0.0,
+      "dayChangePct": 1.01,
       "sharesOutstanding": 131.86,
       "betaBtc": 1.63,
       "week52Low": 7.16,
@@ -5614,7 +5618,7 @@
       "capStructAsOf": "2026-06-18 (8-K)",
       "dilutedShares": 134.54,
       "marketCapBasic": 925,
-      "navPremiumBasic": 0.729,
+      "navPremiumBasic": 0.751,
       "treasuryDate": "2026-12-24",
       "bpsHistory": {
         "dates": [
@@ -7490,7 +7494,8 @@
           "Dec 29",
           "Dec 30",
           "Dec 31",
-          "Jan 1"
+          "Jan 1",
+          "Jan 2"
         ],
         "px": [
           14.76,
@@ -7857,6 +7862,7 @@
           12.0,
           11.97,
           11.86,
+          11.98,
           11.98,
           11.98
         ],
@@ -8226,7 +8232,8 @@
           1.496,
           1.431,
           1.457,
-          1.473
+          1.518,
+          1.518
         ],
         "net": [
           1.286,
@@ -8594,14 +8601,15 @@
           3.094,
           2.633,
           2.786,
-          2.908
+          3.289,
+          3.289
         ]
       },
       "cashUsd": 439.2,
       "strcShares": 505000,
       "trail3m": {
         "prefMo": 61,
-        "commonMo": 282
+        "commonMo": 250
       },
       "floatSharesM": 123.68,
       "prefShortInterest": {
@@ -8766,7 +8774,7 @@
       "borrowFee": {
         "pct": 0.66,
         "avail": 1900000,
-        "asOf": "2027-01-01 16:26:50"
+        "asOf": "2027-01-01 20:22:06"
       },
       "borrowFeeHist": {
         "iso": [
@@ -9009,7 +9017,7 @@
       "prefBorrowFee": {
         "pct": 21.97,
         "avail": 1500000,
-        "asOf": "2027-01-01 16:26:50"
+        "asOf": "2027-01-01 20:22:06"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -9251,7 +9259,7 @@
       },
       "_dilOverlayM": 2.681,
       "assumedDilutedShares": 134.54,
-      "netSatsPerShare": 7679,
+      "netSatsPerShare": 7286,
       "netDilutedShares": 134.54,
       "atm": {
         "ticker": "SATA",
@@ -9599,8 +9607,8 @@
           }
         ]
       },
-      "prevClose": 11.98,
-      "priceDateET": "2027-01-01",
+      "prevClose": 11.86,
+      "priceDateET": "2026-12-31",
       "sataNotionalSteps": [
         [
           "2026-03-09",
@@ -10116,14 +10124,14 @@
           "coupon": 5.0,
           "maturity": null,
           "put": null,
-          "principal": 28.86,
+          "principal": 28.28,
           "convPrice": null,
           "convRate": null,
           "solAmount": 487000.0
         }
       ],
-      "seniorDebt": 190.91,
-      "capStructAsOf": "2027-01-01 (DFDV dashboard)",
+      "seniorDebt": 190.33,
+      "capStructAsOf": "2027-01-02 (DFDV dashboard)",
       "prefNotional": 16.01,
       "prefBreakdown": [
         [
@@ -10133,7 +10141,7 @@
           14.0
         ]
       ],
-      "annualObligations": 11.71,
+      "annualObligations": 11.68,
       "prefPrice": 9.9,
       "prefChangePct": -0.4,
       "prefHistory": {
@@ -10573,7 +10581,7 @@
           "Dec '26",
           "Dec '26",
           "Dec '26",
-          "Dec '26"
+          "Jan '27"
         ],
         "sol": [
           0.0083,
@@ -10671,11 +10679,11 @@
         "basis": "basic"
       },
       "assetYieldYtd": 0.0,
-      "organicYield": 4.91,
+      "organicYield": 4.92,
       "avgCost": 156.99,
       "costBasisSol": 2148968,
       "costBasisAsOf": "2026-09-14",
-      "betaAsset": 1.22,
+      "betaAsset": 1.23,
       "rvol": {
         "mult": 1.2,
         "sessionUsd": 3095512,
@@ -10995,7 +11003,8 @@
           "Dec 28",
           "Dec 29",
           "Dec 30",
-          "Dec 31"
+          "Dec 31",
+          "Jan 1"
         ],
         "px": [
           3.54,
@@ -11309,6 +11318,7 @@
           1.95,
           1.78,
           1.75,
+          1.67,
           1.67
         ],
         "mnav": [
@@ -11623,7 +11633,8 @@
           1.761,
           1.738,
           1.711,
-          1.707
+          1.707,
+          1.722
         ],
         "net": [
           null,
@@ -11937,6 +11948,7 @@
           null,
           null,
           null,
+          null,
           null
         ]
       },
@@ -12154,7 +12166,7 @@
       "borrowFee": {
         "pct": 4.48,
         "avail": 1200000,
-        "asOf": "2027-01-01 16:26:50"
+        "asOf": "2027-01-01 20:22:06"
       },
       "borrowFeeHist": {
         "iso": [
@@ -12285,7 +12297,7 @@
       "prefBorrowFee": {
         "pct": 73.39,
         "avail": 10000,
-        "asOf": "2027-01-01 16:26:50"
+        "asOf": "2027-01-01 20:22:06"
       },
       "prefBorrowFeeHist": {
         "iso": [
@@ -12428,7 +12440,6 @@
     "illustrative": false,
     "daily": true,
     "iso": [
-      "2026-01-02",
       "2026-01-03",
       "2026-01-04",
       "2026-01-05",
@@ -12792,10 +12803,10 @@
       "2026-12-29",
       "2026-12-30",
       "2026-12-31",
-      "2027-01-01"
+      "2027-01-01",
+      "2027-01-02"
     ],
     "dates": [
-      "Jan 2",
       "Jan 3",
       "Jan 4",
       "Jan 5",
@@ -13159,10 +13170,10 @@
       "Dec 29",
       "Dec 30",
       "Dec 31",
-      "Jan 1"
+      "Jan 1",
+      "Jan 2"
     ],
     "MSTR": [
-      157.16,
       157.16,
       157.16,
       164.72,
@@ -13526,10 +13537,10 @@
       62.61,
       62.42,
       64.1,
+      64.1,
       64.1
     ],
     "ASST": [
-      17.3,
       17.3,
       17.3,
       20.6,
@@ -13893,10 +13904,10 @@
       11.97,
       11.86,
       11.98,
+      11.98,
       11.98
     ],
     "DFDV": [
-      5.34,
       5.34,
       5.34,
       6.59,
@@ -14259,6 +14270,7 @@
       1.95,
       1.78,
       1.75,
+      1.67,
       1.67,
       1.67
     ]
@@ -14695,223 +14707,15 @@
     },
     "DFDV": {
       "dates": [
-        "Jan 4",
-        "Jan 11",
-        "Jan 18",
-        "Jan 25",
-        "Feb 1",
-        "Feb 8",
-        "Feb 15",
-        "Feb 22",
-        "Mar 1",
-        "Mar 8",
-        "Mar 15",
-        "Mar 22",
-        "Mar 29",
-        "Apr 5",
-        "Apr 12",
-        "Apr 19",
-        "Apr 26",
-        "May 3",
-        "May 10",
-        "May 17",
-        "May 24",
-        "May 31",
-        "Jun 7",
-        "Jun 14",
-        "Jun 21",
-        "Jun 28",
-        "Jul 5",
-        "Jul 12",
-        "Jul 19",
-        "Jul 26",
-        "Aug 2",
-        "Aug 9",
-        "Aug 16",
-        "Aug 23",
-        "Aug 30",
-        "Sep 6",
-        "Sep 11",
-        "Sep 18",
-        "Sep 25",
-        "Oct 2",
-        "Oct 9",
-        "Oct 16",
-        "Oct 23",
-        "Oct 30",
-        "Nov 6",
-        "Nov 13",
-        "Nov 20",
-        "Nov 27",
-        "Dec 4",
-        "Dec 11",
-        "Dec 18",
-        "Dec 27",
-        "Dec 30"
+        "Jan 1"
       ],
       "ranges": [
-        "Jan 1 \u2013 Jan 4",
-        "Jan 5 \u2013 Jan 11",
-        "Jan 12 \u2013 Jan 18",
-        "Jan 19 \u2013 Jan 25",
-        "Jan 26 \u2013 Feb 1",
-        "Feb 2 \u2013 Feb 8",
-        "Feb 9 \u2013 Feb 15",
-        "Feb 16 \u2013 Feb 22",
-        "Feb 23 \u2013 Mar 1",
-        "Mar 2 \u2013 Mar 8",
-        "Mar 9 \u2013 Mar 15",
-        "Mar 16 \u2013 Mar 22",
-        "Mar 23 \u2013 Mar 29",
-        "Mar 30 \u2013 Apr 5",
-        "Apr 6 \u2013 Apr 12",
-        "Apr 13 \u2013 Apr 19",
-        "Apr 20 \u2013 Apr 26",
-        "Apr 27 \u2013 May 3",
-        "May 4 \u2013 May 10",
-        "May 11 \u2013 May 17",
-        "May 18 \u2013 May 24",
-        "May 25 \u2013 May 31",
-        "Jun 1 \u2013 Jun 7",
-        "Jun 8 \u2013 Jun 14",
-        "Jun 15 \u2013 Jun 21",
-        "Jun 22 \u2013 Jun 28",
-        "Jun 29 \u2013 Jul 5",
-        "Jul 6 \u2013 Jul 12",
-        "Jul 13 \u2013 Jul 19",
-        "Jul 20 \u2013 Jul 26",
-        "Jul 27 \u2013 Aug 2",
-        "Aug 3 \u2013 Aug 9",
-        "Aug 10 \u2013 Aug 16",
-        "Aug 17 \u2013 Aug 23",
-        "Aug 24 \u2013 Aug 30",
-        "Aug 31 \u2013 Sep 6",
-        "Sep 7 \u2013 Sep 11",
-        "Sep 14 \u2013 Sep 18",
-        "Sep 21 \u2013 Sep 25",
-        "Sep 28 \u2013 Oct 2",
-        "Oct 5 \u2013 Oct 9",
-        "Oct 12 \u2013 Oct 16",
-        "Oct 19 \u2013 Oct 23",
-        "Oct 26 \u2013 Oct 30",
-        "Nov 2 \u2013 Nov 6",
-        "Nov 9 \u2013 Nov 13",
-        "Nov 16 \u2013 Nov 20",
-        "Nov 23 \u2013 Nov 27",
-        "Nov 30 \u2013 Dec 4",
-        "Dec 7 \u2013 Dec 11",
-        "Dec 14 \u2013 Dec 18",
-        "Dec 21 \u2013 Dec 27",
-        "Dec 28 \u2013 Dec 30"
+        "Jan 1 \u2013 Jan 1"
       ],
       "acquired": [
-        25403,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1745,
-        0,
-        0,
-        0,
-        0,
-        0,
-        71502,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        16947,
-        0,
-        21909,
-        0,
-        55491,
-        101381,
-        47706,
-        26202,
-        22070,
-        3984,
-        5346,
-        5336,
-        8881,
-        9482,
-        5180,
-        4308,
-        4918,
-        5249,
-        4950,
-        0,
         0
       ],
       "holdings": [
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2221329,
-        2223074,
-        2223074,
-        2223074,
-        2223074,
-        2223074,
-        2223074,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2294576,
-        2311523,
-        2311523,
-        2333432,
-        2333432,
-        2388923,
-        2490304,
-        2538010,
-        2564212,
-        2586282,
-        2590266,
-        2595612,
-        2600948,
-        2609829,
-        2619311,
-        2624491,
-        2628799,
-        2633717,
-        2638966,
-        2643916,
-        2643916,
         2643916
       ]
     }
@@ -16662,38 +16466,38 @@
     }
   ],
   "lending": {
-    "asOf": "2027-01-01",
+    "asOf": "2027-01-02",
     "options": [
       {
         "name": "Morpho apyUSD/apxUSD Supply",
-        "apy": 10.99
+        "apy": 10.88
       },
       {
         "name": "apxUSD vault on Morpho by Hyperithm",
-        "apy": 12.35
+        "apy": 11.46
       },
       {
         "name": "Morpho PT-apxUSD-11FEB2027/apxUSD Supply",
-        "apy": 13.59
+        "apy": 12.51
       },
       {
         "name": "Morpho PT-apyUSD-11FEB2027/apxUSD Supply",
-        "apy": 13.44
+        "apy": 12.27
+      },
+      {
+        "name": "Morpho PT-apyUSD-11FEB2027/apxUSD Supply",
+        "apy": 2.63
       },
       {
         "name": "Morpho apyUSD/apxUSD Supply",
         "apy": 3.78
       },
       {
-        "name": "Morpho PT-apyUSD-11FEB2027/apxUSD Supply",
-        "apy": 2.62
-      },
-      {
         "name": "apxUSD vault on Morpho by Hyperithm",
-        "apy": 2.89
+        "apy": 2.9
       }
     ]
   },
-  "solPriceUsd": 59.26,
-  "solCirculating": 597000074
+  "solPriceUsd": 58.07,
+  "solCirculating": 596999950
 }
